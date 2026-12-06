@@ -1,0 +1,956 @@
+/* ==========================================================================
+   COZY ARCADE - SISTEMA DE ESTILOS & SISTEMA DE DISEÑO ZEN / MATCHA
+   ========================================================================== */
+
+/* --- 1. Variables de Diseño y Paletas de Colores Dinámicas --- */
+:root {
+  /* Tipografía */
+  --font-heading: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+
+  /* Bordes & Geometría Cozy */
+  --radius-lg: 24px;
+  --radius-md: 20px;
+  --radius-sm: 12px;
+  --radius-pill: 9999px;
+
+  /* Transiciones suaves */
+  --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-theme: background 0.8s ease, color 0.5s ease, border-color 0.5s ease;
+}
+
+/* PALETA 1: Día Soleado & Matcha Cálido (Por defecto) */
+body.theme-sunny {
+  --bg-gradient: linear-gradient(135deg, #eef4e8 0%, #e2ecd9 50%, #f7f3e8 100%);
+  --primary-accent: #6f8f53;
+  --primary-light: #94b875;
+  --accent-warm: #d99b66;
+  --text-main: #33442a;
+  --text-muted: #5e7253;
+  
+  --glass-bg: rgba(255, 255, 255, 0.65);
+  --glass-bg-hover: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-shadow: rgba(100, 125, 80, 0.12);
+
+  --hud-bg: rgba(245, 250, 240, 0.75);
+  --momo-color: #fafcf7;
+  --momo-stroke: #5a7543;
+  --momo-blush: #f4a69d;
+  --momo-leaf: #7ea45f;
+}
+
+/* PALETA 2: Noche Estrellada Relajante (Slate & Lavanda) */
+body.theme-night {
+  --bg-gradient: linear-gradient(135deg, #1b2133 0%, #242c44 50%, #1e2638 100%);
+  --primary-accent: #9d8df1;
+  --primary-light: #b8acfc;
+  --accent-warm: #f6c878;
+  --text-main: #f0f2fa;
+  --text-muted: #aab2cd;
+  
+  --glass-bg: rgba(35, 44, 70, 0.65);
+  --glass-bg-hover: rgba(45, 56, 88, 0.85);
+  --glass-border: rgba(160, 180, 240, 0.25);
+  --glass-shadow: rgba(5, 10, 25, 0.45);
+
+  --hud-bg: rgba(30, 38, 62, 0.8);
+  --momo-color: #edf0fa;
+  --momo-stroke: #3c486e;
+  --momo-blush: #e898ad;
+  --momo-leaf: #89b37a;
+}
+
+/* PALETA 3: Tarde Lluviosa (Salvia & Niebla Húmeda) */
+body.theme-rainy {
+  --bg-gradient: linear-gradient(135deg, #32444b 0%, #40555e 50%, #364850 100%);
+  --primary-accent: #78a8a4;
+  --primary-light: #9bc5c1;
+  --accent-warm: #dfa274;
+  --text-main: #f2f7f7;
+  --text-muted: #b4c7c6;
+  
+  --glass-bg: rgba(45, 62, 69, 0.65);
+  --glass-bg-hover: rgba(55, 75, 83, 0.85);
+  --glass-border: rgba(190, 220, 220, 0.22);
+  --glass-shadow: rgba(15, 25, 30, 0.4);
+
+  --hud-bg: rgba(40, 56, 62, 0.8);
+  --momo-color: #f1f6f6;
+  --momo-stroke: #334c54;
+  --momo-blush: #e5999b;
+  --momo-leaf: #6ca086;
+}
+
+/* --- 2. Reseteo y Base --- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--text-main);
+  background: var(--bg-gradient);
+  transition: var(--transition-theme);
+  overflow-x: hidden;
+}
+
+/* Canvas de clima ambiental en fondo */
+#ambient-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Contenedor principal de la aplicación */
+.app-wrapper {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 24px 20px 100px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- 3. Componentes Glassmorphism --- */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 30px var(--glass-shadow);
+  transition: var(--transition-normal);
+}
+
+.glass-btn {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  padding: 10px 20px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 14px var(--glass-shadow);
+  transition: var(--transition-fast);
+}
+
+.glass-btn:hover {
+  background: var(--glass-bg-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px var(--glass-shadow);
+}
+
+.glass-btn:active {
+  transform: translateY(1px);
+}
+
+/* --- 4. Encabezado & Navegación Superior --- */
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 14px 24px;
+  margin-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  outline: none;
+}
+
+.brand-icon {
+  font-size: 2.2rem;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.1));
+  animation: gentleFloat 4s ease-in-out infinite;
+}
+
+.brand-text h1 {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text-main);
+  letter-spacing: -0.5px;
+}
+
+.brand-text .sub-brand {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Selector de Clima */
+.weather-selector {
+  display: flex;
+  background: rgba(0, 0, 0, 0.05);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  gap: 4px;
+}
+
+.weather-btn {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: var(--transition-fast);
+}
+
+.weather-btn:hover {
+  color: var(--text-main);
+}
+
+.weather-btn.active {
+  background: var(--glass-bg-hover);
+  color: var(--text-main);
+  box-shadow: 0 4px 12px var(--glass-shadow);
+}
+
+/* Banner de Navegación Global (Durante minijuegos) */
+.navigation-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  animation: fadeInDown 0.3s ease;
+}
+
+.back-btn {
+  font-size: 0.95rem;
+}
+
+.back-btn .arrow {
+  transition: transform 0.2s ease;
+}
+
+.back-btn:hover .arrow {
+  transform: translateX(-4px);
+}
+
+.current-game-title {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* --- 5. Contenido Principal & Vistas SPA --- */
+.main-content {
+  flex: 1;
+  position: relative;
+}
+
+.spa-view {
+  display: none;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.spa-view.active {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --- VISTA: MENÚ PRINCIPAL --- */
+.menu-hero {
+  text-align: center;
+  margin: 20px 0 36px 0;
+}
+
+.hero-title {
+  font-family: var(--font-heading);
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.hero-desc {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+/* Grid de Juegos */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+}
+
+.game-card {
+  position: relative;
+  padding: 32px 24px 24px 24px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease, background 0.3s ease;
+  outline: none;
+}
+
+.game-card:hover, .game-card:focus-visible {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 18px 40px var(--glass-shadow);
+  background: var(--glass-bg-hover);
+}
+
+.card-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text-muted);
+}
+
+.card-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+}
+
+.game-emoji {
+  font-size: 2.5rem;
+}
+
+.card-title {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--text-main);
+}
+
+.card-desc {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  flex-grow: 1;
+}
+
+.card-footer {
+  width: 100%;
+}
+
+.play-tag {
+  display: inline-block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--primary-accent);
+  transition: transform 0.2s ease;
+}
+
+.game-card:hover .play-tag {
+  transform: translateX(4px);
+}
+
+/* --- 6. HUD Común de Minijuegos --- */
+.game-header-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 20px;
+  border-radius: var(--radius-md);
+}
+
+.stat-pill {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  background: rgba(0,0,0,0.05);
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-btn {
+  padding: 8px 18px;
+  font-size: 0.9rem;
+}
+
+.canvas-container {
+  position: relative;
+  width: 100%;
+  min-height: 480px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.canvas-container canvas {
+  width: 100%;
+  height: 480px;
+  display: block;
+  cursor: crosshair;
+}
+
+.stage-hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.4);
+  color: #ffffff;
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0.85;
+}
+
+/* --- MINIJUEGO 1: ATRAPA LA LUCIÉRNAGA --- */
+.firefly-stage {
+  background: radial-gradient(circle at 50% 50%, rgba(20, 30, 45, 0.6) 0%, rgba(10, 15, 25, 0.85) 100%);
+}
+
+.jar-counter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.jar-icon {
+  font-size: 2.2rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jar-inner-glow {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffeb3b;
+  box-shadow: 0 0 20px #ffeb3b, 0 0 35px #ffc107;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.jar-inner-glow.active {
+  opacity: 0.8;
+  animation: pulseJarGlow 2s ease-in-out infinite;
+}
+
+.jar-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.jar-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  font-weight: 700;
+}
+
+.jar-count {
+  font-size: 1.15rem;
+  color: var(--text-main);
+}
+
+/* --- MINIJUEGO 2: EL JARDÍN DE LAS FLORES --- */
+.garden-stage {
+  background: linear-gradient(to bottom, rgba(235, 245, 235, 0.4) 0%, rgba(180, 205, 175, 0.5) 75%, rgba(140, 170, 130, 0.6) 100%);
+  cursor: pointer;
+}
+
+/* --- MINIJUEGO 3: MEMOTEST COZY --- */
+.memotest-board-wrapper {
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+}
+
+.memotest-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  max-width: 580px;
+  width: 100%;
+}
+
+.memo-card {
+  aspect-ratio: 1 / 1;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.memo-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-style: preserve-3d;
+  border-radius: var(--radius-md);
+}
+
+.memo-card.flipped .memo-card-inner,
+.memo-card.matched .memo-card-inner {
+  transform: rotateY(180deg);
+}
+
+.memo-card-front, .memo-card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 4px 14px var(--glass-shadow);
+}
+
+.memo-card-front {
+  background: var(--glass-bg);
+  font-size: 1.8rem;
+  color: var(--primary-accent);
+}
+
+.memo-card-front::after {
+  content: '🌿';
+  font-size: 1.8rem;
+  opacity: 0.6;
+  filter: grayscale(0.2);
+}
+
+.memo-card-back {
+  background: var(--glass-bg-hover);
+  transform: rotateY(180deg);
+  font-size: 2.6rem;
+}
+
+.memo-card.matched .memo-card-back {
+  background: rgba(144, 238, 144, 0.25);
+  border-color: #88c788;
+  animation: matchGlow 1s ease-in-out infinite alternate;
+}
+
+.victory-toast {
+  margin-top: 24px;
+  padding: 24px;
+  text-align: center;
+  animation: bounceIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.victory-toast h3 {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  color: var(--primary-accent);
+  margin-bottom: 8px;
+}
+
+.victory-toast p {
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+/* --- MINIJUEGO 4: LIMPIA EL VIDRIO --- */
+.window-frame {
+  position: relative;
+  width: 100%;
+  min-height: 480px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 8px solid rgba(220, 205, 185, 0.4);
+  box-shadow: inset 0 0 25px rgba(0,0,0,0.15), 0 10px 30px var(--glass-shadow);
+}
+
+.scene-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cozy-scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.cozy-scene.active {
+  display: flex;
+}
+
+/* Paisajes Acogedores */
+.cottage-gradient {
+  background: linear-gradient(to bottom, #dbe7e4 0%, #ecd5b3 60%, #b89876 100%);
+}
+
+.tea-gradient {
+  background: linear-gradient(to bottom, #f7ebd9 0%, #e2cdb4 60%, #c4aa90 100%);
+}
+
+.stars-gradient {
+  background: linear-gradient(to bottom, #191f33 0%, #293656 70%, #465b82 100%);
+}
+
+.scene-bg-gradient {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.cozy-caption {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  background: rgba(0, 0, 0, 0.25);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+}
+
+.tea-illustration {
+  font-size: 4.5rem;
+  display: flex;
+  gap: 20px;
+  align-items: flex-end;
+  filter: drop-shadow(0 6px 16px rgba(0,0,0,0.15));
+}
+
+.night-moon-art {
+  font-size: 5rem;
+  filter: drop-shadow(0 0 25px #ffd97d);
+  animation: gentleFloat 6s ease-in-out infinite;
+}
+
+#fog-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  z-index: 5;
+}
+
+/* --- 7. Mascota Animada "Momo" (Espíritu del Bosque) --- */
+.momo-widget {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.momo-bubble {
+  max-width: 250px;
+  padding: 12px 18px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-md) var(--radius-md) 4px var(--radius-md);
+  position: relative;
+  pointer-events: auto;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-main);
+  line-height: 1.4;
+  box-shadow: 0 6px 20px var(--glass-shadow);
+  animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.momo-avatar {
+  width: 86px;
+  height: 94px;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 8px 20px var(--glass-shadow));
+  animation: momoHover 4s ease-in-out infinite;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.momo-avatar:hover {
+  transform: scale(1.08) translateY(-4px);
+}
+
+.momo-avatar.momo-hop {
+  animation: momoHop 0.5s ease;
+}
+
+/* SVG Parts de Momo */
+.momo-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.momo-ground-shadow {
+  fill: rgba(0, 0, 0, 0.12);
+  filter: blur(2px);
+  animation: momoShadow 4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.momo-body {
+  fill: var(--momo-color);
+  stroke: var(--momo-stroke);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  transition: fill 0.5s ease, stroke 0.5s ease;
+}
+
+.momo-blush {
+  fill: var(--momo-blush);
+  opacity: 0.65;
+  transition: fill 0.5s ease;
+}
+
+.momo-smile {
+  stroke: var(--momo-stroke);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.momo-hand {
+  fill: var(--momo-color);
+  stroke: var(--momo-stroke);
+  stroke-width: 2;
+}
+
+.momo-eyes .momo-eye {
+  fill: var(--momo-stroke);
+  transform-origin: center;
+  animation: momoBlink 5s infinite;
+}
+
+.momo-eye-glint {
+  fill: #ffffff;
+}
+
+.momo-sprout {
+  transform-origin: 50px 25px;
+  animation: leafSway 3.5s ease-in-out infinite;
+}
+
+.sprout-leaf {
+  fill: var(--momo-leaf);
+  stroke: var(--momo-stroke);
+  stroke-width: 1.5;
+  transition: fill 0.5s ease;
+}
+
+.sprout-stem {
+  stroke: var(--momo-stroke);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* --- 8. Animaciones Clave (@keyframes) --- */
+@keyframes momoHover {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes momoShadow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.12;
+  }
+  50% {
+    transform: scale(0.85);
+    opacity: 0.06;
+  }
+}
+
+@keyframes momoHop {
+  0% { transform: scale(1) translateY(0); }
+  35% { transform: scale(1.15, 0.85) translateY(4px); }
+  65% { transform: scale(0.9, 1.2) translateY(-18px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+@keyframes leafSway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes momoBlink {
+  0%, 46%, 50%, 100% {
+    transform: scaleY(1);
+  }
+  48% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(255, 235, 59, 0.4)); }
+  50% { transform: scale(1.08); filter: drop-shadow(0 0 16px rgba(255, 235, 59, 0.8)); }
+}
+
+@keyframes pulseJarGlow {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+
+@keyframes matchGlow {
+  from { box-shadow: 0 0 10px rgba(144, 238, 144, 0.3); }
+  to { box-shadow: 0 0 24px rgba(144, 238, 144, 0.8); }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.8) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes bounceIn {
+  0% { opacity: 0; transform: scale(0.6); }
+  70% { transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- 9. Diseño Responsivo --- */
+@media (max-width: 768px) {
+  .app-wrapper {
+    padding: 16px 14px 110px 14px;
+  }
+
+  .header-bar {
+    padding: 12px 16px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .brand {
+    justify-content: center;
+  }
+
+  .weather-selector {
+    justify-content: center;
+    overflow-x: auto;
+  }
+
+  .weather-btn {
+    font-size: 0.8rem;
+    padding: 6px 10px;
+  }
+
+  .games-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .memotest-grid {
+    gap: 10px;
+  }
+
+  .canvas-container canvas,
+  .window-frame {
+    height: 380px;
+    min-height: 380px;
+  }
+
+  .momo-widget {
+    bottom: 16px;
+    right: 16px;
+  }
+
+  .momo-avatar {
+    width: 68px;
+    height: 74px;
+  }
+
+  .momo-bubble {
+    max-width: 200px;
+    font-size: 0.85rem;
+  }
+}
